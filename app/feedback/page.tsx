@@ -3,15 +3,22 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import type { InterviewSession, Feedback } from "../lib/types";
+import type { InterviewSession, Feedback, HonchoProfile } from "../lib/types";
 import { INTERVIEW_PHASES } from "../lib/types";
-import { getCurrentSessionId, getInterviewSessionById } from "../lib/storage";
+import {
+  getCurrentSessionId,
+  getInterviewSessionById,
+  getAllInterviewSessions,
+} from "../lib/storage";
 import { generateFeedback } from "../lib/feedbackGenerator";
+import { generateHonchoProfile } from "../lib/honchoGenerator";
+import HonchoCard from "../components/HonchoCard";
 
 export default function FeedbackPage() {
   const router = useRouter();
   const [session, setSession] = useState<InterviewSession | null>(null);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [honchoProfile, setHonchoProfile] = useState<HonchoProfile | null>(null);
 
   useEffect(() => {
     // InterviewSessionを取得
@@ -34,6 +41,11 @@ export default function FeedbackPage() {
     // フィードバックを生成
     const generatedFeedback = generateFeedback(loadedSession);
     setFeedback(generatedFeedback);
+
+    // Honchoプロフィールを生成（全セッションから）
+    const allSessions = getAllInterviewSessions();
+    const profile = generateHonchoProfile(allSessions);
+    setHonchoProfile(profile);
   }, [router]);
 
   if (!session || !feedback) {
@@ -202,6 +214,11 @@ export default function FeedbackPage() {
               })}
             </div>
           </section>
+        </div>
+
+        {/* Honchoカード */}
+        <div className="mb-8">
+          <HonchoCard profile={honchoProfile} showPreviousComparison={true} />
         </div>
 
         {/* アクションボタン */}

@@ -22,7 +22,6 @@ const SAMPLE_ES = {
 また、保護者の不安を解消するため、月1回の成果発表会を開催し、子どもたちの成長を可視化しました。これにより、口コミで新規参加者が増加し、継続率も85%を達成できました。
 
 この経験から、ユーザー目線でのサービス設計と、段階的な改善の重要性を学びました。`,
-  companyName: "IT企業（総合職）",
   tags: ["リーダーシップ", "問題解決", "企画力"],
 };
 
@@ -52,7 +51,6 @@ function detectPersonalInfo(text: string): string[] {
 export default function EsInputPage() {
   const router = useRouter();
   const [esContent, setEsContent] = useState("");
-  const [companyName, setCompanyName] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [customTag, setCustomTag] = useState("");
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -95,7 +93,6 @@ export default function EsInputPage() {
 
   const handleLoadSample = () => {
     setEsContent(SAMPLE_ES.content);
-    setCompanyName(SAMPLE_ES.companyName);
     setSelectedTags(SAMPLE_ES.tags);
   };
 
@@ -113,7 +110,6 @@ export default function EsInputPage() {
     const esDocument: ESDocument = {
       id: generateId(),
       content: esContent,
-      companyName: companyName.trim() || undefined,
       themeTags: selectedTags,
       createdAt: now,
       updatedAt: now,
@@ -145,24 +141,6 @@ export default function EsInputPage() {
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* 企業名入力（任意） */}
-          <div>
-            <label htmlFor="company-name" className="block font-medium mb-2">
-              企業名（任意）
-            </label>
-            <input
-              type="text"
-              id="company-name"
-              value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
-              className="w-full p-3 border rounded-md focus:outline-none focus:ring-2 focus:ring-black"
-              placeholder="例：メーカー（総合職） / IT（営業）"
-            />
-            <p className="text-sm text-gray-500 mt-2">
-              企業名を入力すると、履歴で絞り込みがしやすくなります
-            </p>
-          </div>
-
           {/* 面接の雰囲気（任意） */}
           <div>
             <label className="block font-medium mb-2">

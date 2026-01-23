@@ -67,14 +67,15 @@ export type HonchoMemory = {
 };
 
 export type HonchoProfile = {
-  userId: string;
+  userId?: string; // 次フェーズで使用
   interviewPersona: string; // Interview Persona（200-300文字の要約）
   speakingPatterns: string[]; // 話し方の癖（例: ["結論が遅い", "抽象語が多い"]）
   strengthTypes: string[]; // 強みの型（例: ["リーダーシップ", "調整力"]）
   japaneseFeatures: string[]; // 日本語の特徴（例: ["敬語の使い分けが自然", "主語の省略が多い"]）
-  lastWeakPoint?: string; // 前回の弱点（1つ）
-  lastImprovement?: string; // 前回から改善した点（1つ）
-  memories: HonchoMemory[]; // 詳細な記憶
+  previousWeakPoint?: string; // 前回の弱点（1つ）
+  improvementFromPrevious?: string; // 前回から改善した点（1つ）
+  totalSessions: number; // 練習回数
+  memories?: HonchoMemory[]; // 詳細な記憶（次フェーズで使用）
   lastUpdatedAt: string; // ISO 8601形式
 };
 

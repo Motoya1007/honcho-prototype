@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { InterviewSession, InterviewPhase } from "../lib/types";
+import type { InterviewSession, InterviewPhase, HonchoProfile } from "../lib/types";
 import { INTERVIEW_PHASES } from "../lib/types";
 import {
   getAllInterviewSessions,
@@ -11,28 +11,33 @@ import {
   setCurrentSessionId,
   deleteInterviewSession,
 } from "../lib/storage";
+import { generateHonchoProfile } from "../lib/honchoGenerator";
+import HonchoCard from "../components/HonchoCard";
 
 export default function HistoryPage() {
   const router = useRouter();
   const [sessions, setSessions] = useState<InterviewSession[]>([]);
   const [filteredSessions, setFilteredSessions] = useState<InterviewSession[]>([]);
-  const [companyFilter, setCompanyFilter] = useState("");
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
+  const [honchoProfile, setHonchoProfile] = useState<HonchoProfile | null>(null);
 
   useEffect(() => {
     const allSessions = getAllInterviewSessions();
     setSessions(allSessions);
     setFilteredSessions(allSessions);
+
+    // Honchoプロフィールを生成
+    const profile = generateHonchoProfile(allSessions);
+    setHonchoProfile(profile);
   }, []);
 
   // フィルタリング処理
   useEffect(() => {
     const filtered = filterInterviewSessions({
-      companyName: companyFilter || undefined,
       themeTags: selectedTags.length > 0 ? selectedTags : undefined,
     });
     setFilteredSessions(filtered);
-  }, [companyFilter, selectedTags]);
+  }, [selectedTags]);
 
   const handleTagToggle = (tag: string) => {
     if (selectedTags.includes(tag)) {
@@ -54,10 +59,13 @@ export default function HistoryPage() {
       setSessions(updated);
       setFilteredSessions(
         filterInterviewSessions({
-          companyName: companyFilter || undefined,
           themeTags: selectedTags.length > 0 ? selectedTags : undefined,
         })
       );
+
+      // Honchoプロフィールも再生成
+      const profile = generateHonchoProfile(updated);
+      setHonchoProfile(profile);
     }
   };
 
@@ -71,15 +79,6 @@ export default function HistoryPage() {
       minute: "2-digit",
     });
   };
-
-  // 全企業名を取得（フィルタリング用）
-  const allCompanies = Array.from(
-    new Set(
-      sessions
-        .map((s) => s.companyName)
-        .filter((c): c is string => c !== undefined)
-    )
-  );
 
   // 全テーマタグを取得
   const allTags = Array.from(
@@ -114,29 +113,15 @@ export default function HistoryPage() {
           </div>
         ) : (
           <>
+            {/* Honchoカード */}
+            <div className="mb-6">
+              <HonchoCard profile={honchoProfile} showPreviousComparison={true} />
+            </div>
+
             {/* フィルタリングUI */}
             <div className="bg-gray-50 border rounded-lg p-4 mb-6">
               <h2 className="font-medium mb-3">絞り込み</h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* 企業名フィルタ */}
-                <div>
-                  <label className="block text-sm font-medium mb-2">
-                    企業名
-                  </label>
-                  <select
-                    value={companyFilter}
-                    onChange={(e) => setCompanyFilter(e.target.value)}
-                    className="w-full p-2 border rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-black"
-                  >
-                    <option value="">すべて</option>
-                    {allCompanies.map((company) => (
-                      <option key={company} value={company}>
-                        {company}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
+              <div>
                 {/* テーマタグフィルタ */}
                 <div>
                   <label className="block text-sm font-medium mb-2">
@@ -201,7 +186,7 @@ export default function HistoryPage() {
                       <div className="flex-1">
                         <div className="flex items-center gap-3 mb-2">
                           <h2 className="text-lg font-bold">
-                            {session.companyName || "面接練習"}
+                            面接練習
                           </h2>
                           {session.isCompleted ? (
                             <span className="px-2 py-0.5 bg-green-100 text-green-800 text-xs rounded">
